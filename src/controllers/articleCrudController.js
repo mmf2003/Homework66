@@ -1,6 +1,8 @@
 import {
     createArticle,
     createManyArticles,
+    updateArticle,
+    updateManyArticles,
 } from "../services/articleCrudService.js";
 
 // POST /database/api/articles
@@ -31,6 +33,36 @@ export async function createDatabaseArticles(req, res, next) {
             message: "Articles created successfully.",
             insertedCount: articles.length,
             articles,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+// PATCH /database/api/articles/:id
+export async function updateDatabaseArticle(req, res, next) {
+    try {
+        const result = await updateArticle(req.params.id, req.body);
+
+        return res.status(200).json({
+            success: true,
+            message: "Article update completed.",
+            ...result,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+// PATCH /database/api/articles/bulk
+export async function updateDatabaseArticles(req, res, next) {
+    try {
+        const result = await updateManyArticles(req.body);
+
+        return res.status(200).json({
+            success: true,
+            message: "Articles update completed.",
+            ...result,
         });
     } catch (error) {
         return next(error);

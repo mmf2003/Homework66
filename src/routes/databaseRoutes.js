@@ -10,6 +10,8 @@ import {
 import {
     createDatabaseArticle,
     createDatabaseArticles,
+    updateDatabaseArticle,
+    updateDatabaseArticles,
 } from "../controllers/articleCrudController.js";
 
 import {
@@ -22,22 +24,22 @@ import { databaseErrorHandler } from "../middleware/databaseErrorHandler.js";
 
 const router = Router();
 
-// Redirect to database articles.
+// REDIRECT
 router.get("/", (req, res) => {
     res.redirect("/database/articles");
 });
 
-// HTML routes.
+// HTML ROUTES
 router.get("/articles", renderDatabaseArticles);
 
 router.get("/articles/:id", renderDatabaseArticleById);
 
-// Read API routes.
+// READ API
 router.get("/api/articles", getDatabaseArticles);
 
 router.get("/api/articles/:id", getDatabaseArticleById);
 
-// Create multiple articles.
+// CREATE MANY
 router.post(
     "/api/articles/bulk",
     requireDatabaseAuth,
@@ -46,7 +48,7 @@ router.post(
     createDatabaseArticles,
 );
 
-// Create a single article.
+// CREATE ONE
 router.post(
     "/api/articles",
     requireDatabaseAuth,
@@ -55,7 +57,25 @@ router.post(
     createDatabaseArticle,
 );
 
-// Database error handling.
+// UPDATE MANY
+router.patch(
+    "/api/articles/bulk",
+    requireDatabaseAuth,
+    requireDatabaseAdmin,
+    requireDatabaseJson,
+    updateDatabaseArticles,
+);
+
+// UPDATE ONE
+router.patch(
+    "/api/articles/:id",
+    requireDatabaseAuth,
+    requireDatabaseAdmin,
+    requireDatabaseJson,
+    updateDatabaseArticle,
+);
+
+// ERROR HANDLER
 router.use(databaseErrorHandler);
 
 export default router;
