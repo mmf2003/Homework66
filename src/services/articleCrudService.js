@@ -9,6 +9,7 @@ import {
     validateUpdateArticle,
     validateUpdateManyArticles,
     validateReplaceArticle,
+    validateDeleteManyArticles,
 } from "../utils/articleValidation.js";
 
 // CREATE ONE
@@ -99,7 +100,6 @@ export async function replaceArticle(id, data) {
 
     const replacement = validateReplaceArticle(articleId, data);
 
-    // Find the original document.
     const existingArticle = await Article.findOne({
         id: articleId,
     })
@@ -111,8 +111,6 @@ export async function replaceArticle(id, data) {
         throw ApiError.notFound("Article not found.");
     }
 
-    // Preserve the original document identity
-    // and creation timestamp.
     const replacementDocument = {
         ...replacement,
         createdAt: existingArticle.createdAt,
@@ -140,5 +138,45 @@ export async function replaceArticle(id, data) {
         acknowledged: result.acknowledged,
         matchedCount: result.matchedCount,
         modifiedCount: result.modifiedCount,
+    };
+}
+
+// DELETE ONE
+export async function deleteArticle(id) {
+    const articleId = validateArticleId(id);
+
+    const result = await Article.deleteOne({
+        id: articleId,
+    }).exec();
+
+    if (result.deletedCount === 0) {
+        throw ApiError.notFound("Article not found.");
+    }
+
+    return {
+        acknowledged: result.acknowledged,
+        deletedCount: result.deletedCount,
+    };
+}
+
+// DELETE MANY
+export async function deleteManyArticles(data) {
+    const { ids } = validateDeleteManyArticles(data);
+
+    const result = await Article.deleteMany({
+        id: {
+            $in: ids,
+        },
+    }).exec();
+
+    if (result.deletedCount === 0) {
+        throw ApiError.notFound("No matching articles found.");
+    }
+
+    return {
+        acknowledged: result.acknowledged,
+        requestedCount: ids.length,
+        deletedCount: result.deletedCount,
+        unmatchedCount: ids.length - result.deletedCount,
     };
 }

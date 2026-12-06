@@ -4,6 +4,8 @@ import {
     updateArticle,
     updateManyArticles,
     replaceArticle,
+    deleteArticle,
+    deleteManyArticles,
 } from "../services/articleCrudService.js";
 
 // POST /database/api/articles
@@ -78,6 +80,36 @@ export async function replaceDatabaseArticle(req, res, next) {
         return res.status(200).json({
             success: true,
             message: "Article replacement completed.",
+            ...result,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+// DELETE /database/api/articles/:id
+export async function deleteDatabaseArticle(req, res, next) {
+    try {
+        const result = await deleteArticle(req.params.id);
+
+        return res.status(200).json({
+            success: true,
+            message: "Article deleted successfully.",
+            ...result,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+// DELETE /database/api/articles/bulk
+export async function deleteDatabaseArticles(req, res, next) {
+    try {
+        const result = await deleteManyArticles(req.body);
+
+        return res.status(200).json({
+            success: true,
+            message: "Articles deletion completed.",
             ...result,
         });
     } catch (error) {

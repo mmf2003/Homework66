@@ -245,11 +245,27 @@ export function validateReplaceArticle(id, data) {
     });
 }
 
-// Validate bulk article deletion.
+// Validate bulk deletion request.
 export function validateDeleteManyArticles(data) {
-    validateObject(data);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw ApiError.badRequest("Request body must be an object.");
+    }
 
-    validateAllowedFields(data, ["ids"]);
+    const unknownFields = Object.keys(data).filter((field) => field !== "ids");
 
-    return validateArticleIds(data.ids);
+    if (unknownFields.length > 0) {
+        throw ApiError.badRequest("Unknown or forbidden fields.");
+    }
+
+    if (!Array.isArray(data.ids) || data.ids.length === 0) {
+        throw ApiError.badRequest("At least one article ID is required.");
+    }
+
+    if (data.ids.length > 100) {
+        throw ApiError.badRequest("A maximum of 100 article IDs is allowed.");
+    }
+
+    const ids = [...new Set(data.ids.map((id) => validateArticleId(id)))];
+
+    return { ids };
 }

@@ -13,6 +13,8 @@ import {
     updateDatabaseArticle,
     updateDatabaseArticles,
     replaceDatabaseArticle,
+    deleteDatabaseArticle,
+    deleteDatabaseArticles,
 } from "../controllers/articleCrudController.js";
 
 import {
@@ -83,6 +85,24 @@ router.put(
     requireDatabaseAdmin,
     requireDatabaseJson,
     replaceDatabaseArticle,
+);
+
+// DELETE MANY
+router.delete(
+    "/api/articles/bulk",
+    requireDatabaseAuth,
+    requireDatabaseAdmin,
+    requireDatabaseJson,
+    deleteDatabaseArticles,
+);
+
+// DELETE ONE
+router.delete(
+    "/api/articles/:id",
+    requireDatabaseAuth,
+    requireDatabaseAdmin,
+    requireDatabaseJson,
+    deleteDatabaseArticle,
 );
 
 // ERROR HANDLER
