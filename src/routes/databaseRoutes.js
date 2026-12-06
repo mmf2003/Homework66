@@ -32,6 +32,22 @@ router.get("/", (req, res) => {
     res.redirect("/database/articles");
 });
 
+// ADMIN DASHBOARD
+router.get("/admin", (req, res) => {
+    if (!req.user) {
+        return res.redirect("/auth/login");
+    }
+
+    if (req.user.role !== "admin") {
+        return res.status(403).render("ejs/databaseError.ejs", {
+            status: 403,
+            message: "Administrator access required.",
+        });
+    }
+
+    return res.render("ejs/databaseAdmin.ejs");
+});
+
 // HTML ROUTES
 router.get("/articles", renderDatabaseArticles);
 
