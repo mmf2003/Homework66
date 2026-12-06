@@ -8,6 +8,7 @@ import {
     validateCreateManyArticles,
     validateUpdateArticle,
     validateUpdateManyArticles,
+    validateReplaceArticle,
 } from "../utils/articleValidation.js";
 
 // CREATE ONE
@@ -89,5 +90,55 @@ export async function updateManyArticles(data) {
         matchedCount: result.matchedCount,
         modifiedCount: result.modifiedCount,
         unmatchedCount: ids.length - result.matchedCount,
+    };
+}
+
+// REPLACE ONE
+export async function replaceArticle(id, data) {
+    const articleId = validateArticleId(id);
+
+    const replacement = validateReplaceArticle(articleId, data);
+
+    // Find the original document.
+    const existingArticle = await Article.findOne({
+        id: articleId,
+    })
+        .select("_id createdAt")
+        .lean()
+        .exec();
+
+    if (!existingArticle) {
+        throw ApiError.notFound("Article not found.");
+    }
+
+    // Preserve the original document identity
+    // and creation timestamp.
+    const replacementDocument = {
+        ...replacement,
+        createdAt: existingArticle.createdAt,
+        updatedAt: new Date(),
+    };
+
+    const result = await Article.replaceOne(
+        {
+            _id: existingArticle._id,
+            id: articleId,
+        },
+        replacementDocument,
+        {
+            runValidators: true,
+            upsert: false,
+            timestamps: false,
+        },
+    ).exec();
+
+    if (result.matchedCount === 0) {
+        throw ApiError.notFound("Article not found.");
+    }
+
+    return {
+        acknowledged: result.acknowledged,
+        matchedCount: result.matchedCount,
+        modifiedCount: result.modifiedCount,
     };
 }

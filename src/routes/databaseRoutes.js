@@ -12,6 +12,7 @@ import {
     createDatabaseArticles,
     updateDatabaseArticle,
     updateDatabaseArticles,
+    replaceDatabaseArticle,
 } from "../controllers/articleCrudController.js";
 
 import {
@@ -73,6 +74,15 @@ router.patch(
     requireDatabaseAdmin,
     requireDatabaseJson,
     updateDatabaseArticle,
+);
+
+// REPLACE ONE
+router.put(
+    "/api/articles/:id",
+    requireDatabaseAuth,
+    requireDatabaseAdmin,
+    requireDatabaseJson,
+    replaceDatabaseArticle,
 );
 
 // ERROR HANDLER

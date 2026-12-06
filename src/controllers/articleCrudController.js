@@ -3,6 +3,7 @@ import {
     createManyArticles,
     updateArticle,
     updateManyArticles,
+    replaceArticle,
 } from "../services/articleCrudService.js";
 
 // POST /database/api/articles
@@ -62,6 +63,21 @@ export async function updateDatabaseArticles(req, res, next) {
         return res.status(200).json({
             success: true,
             message: "Articles update completed.",
+            ...result,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+// PUT /database/api/articles/:id
+export async function replaceDatabaseArticle(req, res, next) {
+    try {
+        const result = await replaceArticle(req.params.id, req.body);
+
+        return res.status(200).json({
+            success: true,
+            message: "Article replacement completed.",
             ...result,
         });
     } catch (error) {
