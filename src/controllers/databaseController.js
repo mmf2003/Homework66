@@ -3,14 +3,14 @@ import {
     getArticleById,
 } from "../services/articleService.js";
 
-// Validate numeric article ID.
+import { ApiError } from "../utils/ApiError.js";
+
 function isValidArticleId(rawId) {
     const id = Number(rawId);
 
     return /^\d+$/.test(rawId) && Number.isSafeInteger(id) && id > 0;
 }
 
-// Render database error page.
 function renderDatabaseError(res, status, message) {
     return res.status(status).render("ejs/databaseError.ejs", {
         status,
@@ -18,7 +18,6 @@ function renderDatabaseError(res, status, message) {
     });
 }
 
-// Build pagination URL.
 function buildPageUrl(filters, page) {
     const params = new URLSearchParams();
 
@@ -41,10 +40,13 @@ function buildPageUrl(filters, page) {
     return `/database/articles?${params.toString()}`;
 }
 
-// GET /database/articles
+// HTML: ARTICLES LIST
 export async function renderDatabaseArticles(req, res) {
     try {
-        const result = await getFilteredArticles(req.query);
+        // HTML pages require complete documents.
+        const { fields, ...query } = req.query ?? {};
+
+        const result = await getFilteredArticles(query);
 
         return res.render("ejs/database.ejs", {
             ...result,
@@ -64,7 +66,7 @@ export async function renderDatabaseArticles(req, res) {
     }
 }
 
-// GET /database/articles/:id
+// HTML: ARTICLE DETAILS
 export async function renderDatabaseArticleById(req, res) {
     try {
         const rawId = req.params.id;
@@ -93,32 +95,35 @@ export async function renderDatabaseArticleById(req, res) {
     }
 }
 
-// GET /database/api/articles
+// JSON: ARTICLES LIST
 export async function getDatabaseArticles(req, res) {
     try {
-        const result = await getFilteredArticles(req.query);
+        const result = await getFilteredArticles(req.query ?? {});
 
         return res.status(200).json({
             success: true,
-
             source: "MongoDB Atlas",
-
             count: result.articles.length,
-
             ...result,
         });
     } catch (error) {
+        if (error instanceof ApiError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message,
+            });
+        }
+
         console.error("Failed to fetch articles:", error.message);
 
         return res.status(500).json({
             success: false,
-
             message: "Failed to fetch articles from database.",
         });
     }
 }
 
-// GET /database/api/articles/:id
+// JSON: ARTICLE DETAILS
 export async function getDatabaseArticleById(req, res) {
     try {
         const rawId = req.params.id;
@@ -130,7 +135,7 @@ export async function getDatabaseArticleById(req, res) {
             });
         }
 
-        const article = await getArticleById(Number(rawId));
+        const article = await getArticleById(Number(rawId), req.query?.fields);
 
         if (!article) {
             return res.status(404).json({
@@ -145,11 +150,17 @@ export async function getDatabaseArticleById(req, res) {
             article,
         });
     } catch (error) {
+        if (error instanceof ApiError) {
+            return res.status(error.statusCode).json({
+                success: false,
+                message: error.message,
+            });
+        }
+
         console.error("Failed to fetch article:", error.message);
 
         return res.status(500).json({
             success: false,
-
             message: "Failed to fetch article from database.",
         });
     }

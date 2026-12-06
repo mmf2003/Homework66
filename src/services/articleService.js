@@ -2,38 +2,50 @@ import Article from "../models/Article.js";
 
 import { parseArticleQuery } from "../utils/articleQuery.js";
 
-// Get all articles without pagination.
+import { parseArticleProjection } from "../utils/articleProjection.js";
+
+// GET ALL ARTICLES
 export async function getAllArticles() {
     return Article.find().sort({ id: 1 }).lean().exec();
 }
 
-// Get an article by numeric ID.
-export async function getArticleById(id) {
-    return Article.findOne({ id }).lean().exec();
+// GET ARTICLE BY ID
+export async function getArticleById(id, fields) {
+    const projection = parseArticleProjection(fields);
+
+    const query = Article.findOne({ id });
+
+    if (projection) {
+        query.select(projection);
+    }
+
+    return query.lean().exec();
 }
 
-// Count all articles.
+// COUNT ARTICLES
 export async function countArticles() {
     return Article.countDocuments().exec();
 }
 
-// Get available categories.
+// GET CATEGORIES
 export async function getArticleCategories() {
     const categories = await Article.distinct("category").exec();
 
     return categories.sort((a, b) => a.localeCompare(b));
 }
 
-// Get available authors.
+// GET AUTHORS
 export async function getArticleAuthors() {
     const authors = await Article.distinct("author").exec();
 
     return authors.sort((a, b) => a.localeCompare(b));
 }
 
-// Get filtered and paginated articles.
+// GET FILTERED ARTICLES
 export async function getFilteredArticles(query = {}) {
     const options = parseArticleQuery(query);
+
+    const projection = parseArticleProjection(query.fields);
 
     const [totalArticles, filteredTotal, categories, authors] =
         await Promise.all([
@@ -52,18 +64,21 @@ export async function getFilteredArticles(query = {}) {
 
     const skip = (page - 1) * options.limit;
 
-    const articles = await Article.find(options.filter)
+    const articleQuery = Article.find(options.filter)
         .sort(options.sortOptions)
         .skip(skip)
-        .limit(options.limit)
-        .lean()
-        .exec();
+        .limit(options.limit);
+
+    // Apply MongoDB projection.
+    if (projection) {
+        articleQuery.select(projection);
+    }
+
+    const articles = await articleQuery.lean().exec();
 
     return {
         articles,
-
         categories,
-
         authors,
 
         filters: {
@@ -76,9 +91,13 @@ export async function getFilteredArticles(query = {}) {
 
         pagination: {
             page,
+
             limit: options.limit,
+
             totalArticles,
+
             filteredTotal,
+
             totalPages,
 
             hasPreviousPage: page > 1,

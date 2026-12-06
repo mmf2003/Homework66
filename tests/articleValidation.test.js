@@ -365,12 +365,13 @@ describe("Article CRUD Validation", () => {
 
     describe("Delete many articles", () => {
         it("should validate IDs for deletion", () => {
-            assert.deepEqual(
-                validateDeleteManyArticles({
-                    ids: [1, 2, 3],
-                }),
-                [1, 2, 3],
-            );
+            const result = validateDeleteManyArticles({
+                ids: [1, 2, 3],
+            });
+
+            assert.deepEqual(result, {
+                ids: [1, 2, 3],
+            });
         });
 
         it("should reject empty deletion request", () => {
