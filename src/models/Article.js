@@ -8,7 +8,7 @@ const articleSchema = new mongoose.Schema(
             unique: true,
             min: [1, "Article ID must be positive."],
             validate: {
-                validator: Number.isInteger,
+                validator: Number.isSafeInteger,
                 message: "Article ID must be an integer.",
             },
         },
@@ -57,22 +57,21 @@ const articleSchema = new mongoose.Schema(
         timestamps: true,
         collection: "articles",
         versionKey: false,
+        strict: "throw",
     },
 );
 
-// Indexes for filtering and sorting.
+// Database indexes.
 articleSchema.index({ category: 1 });
 articleSchema.index({ author: 1 });
 articleSchema.index({ createdAt: -1 });
 
-// Text index for article search.
 articleSchema.index({
     title: "text",
     description: "text",
     content: "text",
 });
 
-// Create Mongoose model.
 const Article = mongoose.model("Article", articleSchema);
 
 export default Article;
